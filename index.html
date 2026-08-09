@@ -22,6 +22,8 @@
             background-color: var(--espresso); 
             color: #fafaf9; 
             overflow-x: hidden;
+            /* Added cursor: none to use custom cursor only (optional - remove if you want both) */
+            cursor: none; 
         }
         .serif { font-family: 'Playfair Display', serif; }
 
@@ -97,9 +99,41 @@
         .text-caramel { color: var(--caramel); }
         .bg-caramel { background-color: var(--caramel); }
         .accent-border { border-left: 2px solid var(--caramel); }
+
+        /* Custom Cursor Styles */
+        #custom-cursor {
+            width: 20px;
+            height: 20px;
+            background-color: var(--caramel);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+        }
+        #cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--caramel);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.2s ease-out, width 0.3s, height 0.3s, background-color 0.3s;
+        }
+        /* Hide cursor on mobile devices */
+        @media (max-width: 768px) {
+            #custom-cursor, #cursor-outline { display: none; }
+            body { cursor: auto; }
+        }
     </style>
 </head>
 <body class="selection:bg-amber-900/50">
+
+    <!-- Custom Cursor Elements -->
+    <div id="custom-cursor"></div>
+    <div id="cursor-outline"></div>
 
     <!-- Scroll-Reactive Background Elements -->
     <div id="cup-anim" class="desk-element top-[15%] left-[5%] w-32 md:w-44">
@@ -357,6 +391,26 @@
     <script>
         lucide.createIcons();
         gsap.registerPlugin(ScrollTrigger);
+
+        // Custom Cursor Logic
+        const cursor = document.querySelector('#custom-cursor');
+        const outline = document.querySelector('#cursor-outline');
+
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
+            gsap.to(outline, { x: e.clientX, y: e.clientY, duration: 0.3 });
+        });
+
+        document.querySelectorAll('a, button, .glass-card').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                gsap.to(cursor, { scale: 1.5, backgroundColor: 'rgba(217, 119, 6, 0.5)' });
+                gsap.to(outline, { scale: 2, border: '2px solid white' });
+            });
+            el.addEventListener('mouseleave', () => {
+                gsap.to(cursor, { scale: 1, backgroundColor: 'var(--caramel)' });
+                gsap.to(outline, { scale: 1, border: '1px solid var(--caramel)' });
+            });
+        });
 
         // Desk Elements GSAP Scroll Animations
         gsap.to("#cup-anim", {
